@@ -14,7 +14,7 @@ const plan: Plan = {
   ],
 }
 const otherPlan: Plan = { ...plan, id: 'other', name: 'Other walk' }
-const singlePhase: Plan = { ...plan, phases: [plan.phases[0]!] }
+const singlePhase: Plan = { ...plan, phases: [plan.phases[0]] }
 
 function changedPhase(index: number, changes: Partial<PlanPhase>): Plan {
   return { ...plan, phases: plan.phases.map((phase, position) => position === index ? { ...phase, ...changes } : phase) }
@@ -56,8 +56,8 @@ function setup() {
     }),
   } satisfies PlanRunnerDeps
   const runner = createPlanRunner(deps)
-  const answer = async (index: number, response = ok(sent[index]![0]!)): Promise<void> => {
-    answers[index]!(response)
+  const answer = async (index: number, response = ok(sent[index][0])): Promise<void> => {
+    answers[index](response)
     await vi.advanceTimersByTimeAsync(0)
   }
   const acceptPhase = async (index = sent.length - 1) => {
@@ -143,7 +143,7 @@ describe('plan runner phases', () => {
       await vi.advanceTimersByTimeAsync(30_000)
       const finished = state()
       expect(finished.kind).toBe('finished')
-      answers[0]!(response)
+      answers[0](response)
       await vi.advanceTimersByTimeAsync(600_000)
       expect(state()).toBe(finished)
       expect(sent).toHaveLength(1)
@@ -158,7 +158,7 @@ describe('plan runner phases', () => {
       await vi.advanceTimersByTimeAsync(30_000)
       const next = state()
       expect(next).toMatchObject({ kind: 'running', phaseId: 'climb' })
-      answers[0]!(response)
+      answers[0](response)
       await vi.advanceTimersByTimeAsync(0)
       expect(state()).toBe(next)
       expect(sent).toEqual([[...encodeSetSpeed(2)], [...encodeSetSpeed(3)]])
@@ -251,7 +251,7 @@ describe('plan runner endings', () => {
     const ended = state()
     expect(ended).toEqual({ kind: 'ended', plan, reason })
     expect(vi.getTimerCount()).toBe(0)
-    answers[commandIndex]!(response)
+    answers[commandIndex](response)
     await vi.advanceTimersByTimeAsync(600_000)
     expect(state()).toBe(ended)
     expect(sent).toHaveLength(commandIndex + 1)
@@ -264,7 +264,7 @@ describe('plan runner endings', () => {
     runner.end('endPlan')
     await runner.play(otherPlan, true)
     const current = state()
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     expect(state()).toBe(current)
     expect(sent).toHaveLength(2)
@@ -292,7 +292,7 @@ describe('plan runner failure and hold', () => {
     const { runner, deps, sent, answers, state, acceptPhase } = setup()
     await runner.play(plan, true)
     await vi.advanceTimersByTimeAsync(7000)
-    answers[0]!(response)
+    answers[0](response)
     await vi.advanceTimersByTimeAsync(0)
     expect(state()).toEqual({
       kind: 'failed', plan, phaseId: 'warmup', remainingMs: 23_000,
@@ -318,7 +318,7 @@ describe('plan runner failure and hold', () => {
     await runner.play(plan, true)
     await answer(0)
     await vi.advanceTimersByTimeAsync(4000)
-    answers[1]!(refused(ControlOp.setTargetInclination))
+    answers[1](refused(ControlOp.setTargetInclination))
     await vi.advanceTimersByTimeAsync(600_000)
     expect(state()).toEqual({ kind: 'failed', plan, phaseId: 'warmup', remainingMs: 26_000, message: 'Operation Failed' })
     expect(sent).toHaveLength(2)
@@ -349,7 +349,7 @@ describe('plan runner failure and hold', () => {
     await vi.advanceTimersByTimeAsync(5000)
     runner.hold()
     await vi.advanceTimersByTimeAsync(100_000)
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     expect(state()).toEqual({ kind: 'failed', plan, phaseId: 'warmup', remainingMs: 25_000, message: 'The console did not answer.' })
     await vi.advanceTimersByTimeAsync(600_000)
@@ -444,7 +444,7 @@ describe('plan runner saved changes', () => {
     await runner.play(plan, true)
     runner.planSaved(changedPhase(0, { speedKmh: 4 }))
     const current = state()
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     expect(state()).toBe(current)
     expect(sent).toEqual([[...encodeSetSpeed(2)], [...encodeSetSpeed(4)]])
@@ -500,7 +500,7 @@ describe('plan runner saved changes', () => {
     const saved = changedPhase(0, { name: 'New name', durationSec: 40 })
     runner.planSaved(saved)
     await vi.advanceTimersByTimeAsync(5000)
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     expect(state()).toEqual({ kind: 'failed', plan: saved, phaseId: 'warmup', remainingMs: 35_000, message: 'The console did not answer.' })
   })
@@ -510,7 +510,7 @@ describe('plan runner saved changes', () => {
     const start = deferred<boolean>()
     deps.startBelt.mockReturnValueOnce(start.promise)
     const play = runner.play(plan, false)
-    const saved: Plan = { ...plan, phases: [{ ...plan.phases[1]!, durationSec: 20 }] }
+    const saved: Plan = { ...plan, phases: [{ ...plan.phases[1], durationSec: 20 }] }
     runner.planSaved(saved)
     expect(state()).toEqual({ kind: 'starting', plan: saved })
     expect(sent).toEqual([])
@@ -559,7 +559,7 @@ describe('plan runner saved changes', () => {
     const { runner, sent, answers, state, acceptPhase } = setup()
     await runner.play(plan, true)
     await vi.advanceTimersByTimeAsync(10_000)
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     const saved = changedPhase(0, { speedKmh: 4, durationSec: 45 })
     runner.planSaved(saved)
@@ -581,7 +581,7 @@ describe('plan runner saved changes', () => {
     await vi.advanceTimersByTimeAsync(10_000)
     if (kind === 'held') runner.hold()
     else if (kind === 'failed') {
-      answers[0]!(null)
+      answers[0](null)
       await vi.advanceTimersByTimeAsync(0)
     } else throw new Error(`Unknown run state: ${kind}`)
     runner.planSaved(changedPhase(0, { durationSec: 5, speedKmh: 9 }))
@@ -599,11 +599,11 @@ describe('plan runner saved changes', () => {
     const { runner, deps, sent, answers, state } = await inState(kind)
     const before = state()
     expect(isRunActive(before)).toBe(true)
-    runner.planSaved({ ...plan, phases: [plan.phases[1]!] })
+    runner.planSaved({ ...plan, phases: [plan.phases[1]] })
     expect(state()).toEqual({ kind: 'ended', plan, reason: 'phaseRemoved' })
     const ended = state()
     const count = sent.length
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(600_000)
     expect(state()).toBe(ended)
     expect(sent).toHaveLength(count)
@@ -623,7 +623,7 @@ async function inState(kind: PlanRunState['kind']) {
     test.runner.hold()
   } else if (kind === 'failed') {
     await test.runner.play(plan, true)
-    test.answers[0]!(null)
+    test.answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
   } else if (kind === 'finished') {
     await test.runner.play(singlePhase, true)
@@ -741,7 +741,7 @@ describe('plan runner distance', () => {
     await play
     runner.hold()
     runner.recordDistance(110)
-    answers[0]!(null)
+    answers[0](null)
     await vi.advanceTimersByTimeAsync(0)
     runner.recordDistance(115)
     runner.retry()

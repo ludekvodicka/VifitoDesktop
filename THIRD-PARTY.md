@@ -28,7 +28,6 @@ their respective components.
 - `debug@4.4.3`
 - `electron-updater@6.8.9`
 - `fs-extra@10.1.0`
-- `has-flag@4.0.0`
 - `js-yaml@4.3.0`
 - `jsonfile@6.2.1`
 - `lazy-val@1.0.5`
@@ -38,7 +37,6 @@ their respective components.
 - `react-dom@19.2.7`
 - `react@19.2.7`
 - `scheduler@0.27.0`
-- `supports-color@7.2.0`
 - `tiny-typed-emitter@2.1.0`
 - `universalify@2.0.1`
 

@@ -23,8 +23,9 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware",
     "test": "vitest run",
-    "check": "pnpm run release:check && pnpm run third-party:check && pnpm run typecheck && pnpm test && pnpm run build",
+    "check": "pnpm run release:check && pnpm run third-party:check && pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build",
     "version:set": "node scripts/set-version.mjs",
     "release:check": "node scripts/check-release-version.mjs",
     "release:smoke": "node scripts/smoke-release-artifacts.mjs",
@@ -50,9 +51,11 @@
     "electron": "45.0.0",
     "electron-builder": "26.15.3",
     "electron-vite": "5.0.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2008",
     "typescript": "6.0.3",
     "vite": "7.3.6",
-    "vitest": "4.1.10"
+    "vitest": "5.1.1"
   },
-  "packageManager": "pnpm@11.15.1"
+  "packageManager": "pnpm@12.8.1"
 }

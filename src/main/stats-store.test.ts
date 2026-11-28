@@ -25,7 +25,7 @@ const todayKey = (): string => {
 /** Samples at a wall-clock offset from local midnight, so they land in the day the store expects. */
 const atLocal = (day: string, hour: number, sec: number, sample: Omit<Sample, 't'>): Sample => {
   const [year, month, date] = day.split('-').map(Number)
-  return { t: new Date(year!, month! - 1, date!, hour, 0, sec).getTime(), ...sample }
+  return { t: new Date(year, month - 1, date, hour, 0, sec).getTime(), ...sample }
 }
 
 const writeLog = async (day: string, samples: Sample[]): Promise<void> => {
