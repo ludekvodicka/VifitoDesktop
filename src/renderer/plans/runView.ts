@@ -40,5 +40,5 @@ export function describeEnd(reason: PlanEndReason): string {
   else if (reason === 'beltStopped') return 'The belt stopped on the console, so the plan ended.'
   else if (reason === 'startRefused') return 'The console did not start the belt. Nothing else was sent.'
   else if (reason === 'phaseRemoved') return 'The running phase was removed, so the plan ended. The belt keeps its speed and incline.'
-  else throw new Error(`Unknown end reason: ${reason}`)
+  else throw new Error(`Unknown end reason: ${String(reason)}`)
 }

@@ -45,8 +45,11 @@ function setup() {
       sent.push([...command])
       return new Promise((resolve) => answers.push(resolve))
     }),
-    startBelt: vi.fn(async () => true),
-    stopBelt: vi.fn(async () => { runner.end('stop') }),
+    startBelt: vi.fn(() => Promise.resolve(true)),
+    stopBelt: vi.fn(() => {
+      runner.end('stop')
+      return Promise.resolve()
+    }),
     targetsFor: vi.fn<PlanRunnerDeps['targetsFor']>((phase) => ({ speedKmh: phase.speedKmh, inclinePercent: Math.min(phase.inclinePercent, 12) })),
     showTargets: vi.fn(() => { events.push('show') }),
     clearPendingCommands: vi.fn(() => { events.push('clear') }),
@@ -117,10 +120,11 @@ describe('plan runner phases', () => {
 
   it('finishes before calling STOP, preserves the medal and sends nothing afterwards', async () => {
     const { runner, deps, sent, events, state, acceptPhase } = setup()
-    deps.stopBelt.mockImplementation(async () => {
+    deps.stopBelt.mockImplementation(() => {
       expect(state()).toEqual({ kind: 'finished', plan, durationSec: 90, distanceM: null })
       events.push('stop')
       runner.end('stop')
+      return Promise.resolve()
     })
     await runner.play(plan, true)
     await acceptPhase()
@@ -583,14 +587,14 @@ describe('plan runner saved changes', () => {
     else if (kind === 'failed') {
       answers[0](null)
       await vi.advanceTimersByTimeAsync(0)
-    } else throw new Error(`Unknown run state: ${kind}`)
+    } else throw new Error(`Unknown run state: ${String(kind)}`)
     runner.planSaved(changedPhase(0, { durationSec: 5, speedKmh: 9 }))
     expect(state()).toMatchObject({ kind, remainingMs: -5000 })
     await vi.advanceTimersByTimeAsync(600_000)
     expect(sent).toHaveLength(1)
     if (kind === 'held') runner.resume()
     else if (kind === 'failed') runner.retry()
-    else throw new Error(`Unknown run state: ${kind}`)
+    else throw new Error(`Unknown run state: ${String(kind)}`)
     expect(state()).toMatchObject({ kind: 'running', phaseId: 'climb' })
     expect(sent).toEqual([[...encodeSetSpeed(2)], [...encodeSetSpeed(3)]])
   })
@@ -632,7 +636,7 @@ async function inState(kind: PlanRunState['kind']) {
   } else if (kind === 'ended') {
     await test.runner.play(plan, true)
     test.runner.end('endPlan')
-  } else throw new Error(`Unknown run state: ${kind}`)
+  } else throw new Error(`Unknown run state: ${String(kind)}`)
   return test
 }
 

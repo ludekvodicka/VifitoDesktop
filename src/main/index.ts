@@ -45,8 +45,8 @@ function createWindow(): void {
     pickDevice = null
   })
 
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+  if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
 }
 
 ipcMain.on('ble:pick', (_event, deviceId: string) => {
@@ -96,7 +96,7 @@ ipcMain.handle('plans:upsert', async (_event, plan: unknown) => plansStore.upser
 
 ipcMain.handle('plans:remove', async (_event, id: unknown) => plansStore.remove(id))
 
-ipcMain.handle('app:version', async () => app.getVersion())
+ipcMain.handle('app:version', () => app.getVersion())
 
 let autoUpdate: AutoUpdateMain | null = null
 

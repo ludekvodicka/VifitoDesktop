@@ -71,7 +71,7 @@ describe('plan drafts', () => {
     const result = readDraft(draft, plan.id)
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error('Expected a phase problem')
-    expect(result.problems).toContainEqual({ phaseId: 'warmup', message: expect.stringContaining(message) })
+    expect(result.problems.some((problem) => problem.phaseId === 'warmup' && problem.message.includes(message))).toBe(true)
   })
 
   it('rejects a four-second phase', () => {
@@ -170,15 +170,19 @@ describe('isDirty', () => {
 
 describe('newPhase', () => {
   it('starts with 2 km/h, 0 % and one minute', () => {
-    expect(newPhase(undefined)).toEqual({
-      id: expect.any(String), name: '', speedKmh: '2', inclinePercent: '0', minutes: '1', seconds: '0',
+    const created = newPhase(undefined)
+    expect(typeof created.id).toBe('string')
+    expect(created).toEqual({
+      id: created.id, name: '', speedKmh: '2', inclinePercent: '0', minutes: '1', seconds: '0',
     })
   })
 
   it('copies the previous speed and incline but resets the name and duration', () => {
     const last = { ...toDraft(plan).phases[0], speedKmh: '3.', inclinePercent: '6' }
-    expect(newPhase(last)).toEqual({
-      id: expect.any(String), name: '', speedKmh: '3.', inclinePercent: '6', minutes: '1', seconds: '0',
+    const created = newPhase(last)
+    expect(typeof created.id).toBe('string')
+    expect(created).toEqual({
+      id: created.id, name: '', speedKmh: '3.', inclinePercent: '6', minutes: '1', seconds: '0',
     })
   })
 

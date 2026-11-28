@@ -149,48 +149,6 @@
       "rules": {
         "no-unused-expressions": "off"
       }
-    },
-    {
-      "files": [
-        "src/main/index.ts"
-      ],
-      "rules": {
-        "typescript/no-floating-promises": "off",
-        "typescript/require-await": "off"
-      }
-    },
-    {
-      "files": [
-        "src/main/stats-store.test.ts"
-      ],
-      "rules": {
-        "typescript/no-unsafe-return": "off"
-      }
-    },
-    {
-      "files": [
-        "src/renderer/plans/planDraft.test.ts"
-      ],
-      "rules": {
-        "typescript/no-unsafe-assignment": "off"
-      }
-    },
-    {
-      "files": [
-        "src/renderer/plans/planRunner.test.ts"
-      ],
-      "rules": {
-        "typescript/require-await": "off",
-        "typescript/restrict-template-expressions": "off"
-      }
-    },
-    {
-      "files": [
-        "src/renderer/plans/runView.ts"
-      ],
-      "rules": {
-        "typescript/restrict-template-expressions": "off"
-      }
     }
   ]
 }

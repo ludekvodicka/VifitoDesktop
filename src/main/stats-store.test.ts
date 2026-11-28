@@ -33,8 +33,10 @@ const writeLog = async (day: string, samples: Sample[]): Promise<void> => {
   await writeFile(join(baseDir, 'sessions', `${day}.jsonl`), samples.map((s) => JSON.stringify(s)).join('\n') + '\n')
 }
 
-const readStatsFile = async (day: string): Promise<{ version: number; stats: { totals: { distanceM: number } } }> =>
-  JSON.parse(await readFile(join(baseDir, 'stats', `${day}.json`), 'utf8'))
+type StoredStatsFile = { version: number; stats: { totals: { distanceM: number } } }
+
+const readStatsFile = async (day: string): Promise<StoredStatsFile> =>
+  JSON.parse(await readFile(join(baseDir, 'stats', `${day}.json`), 'utf8')) as StoredStatsFile
 
 describe('createStatsStore', () => {
   it('rebuilds a day that has no stats file yet and writes the cache', async () => {
