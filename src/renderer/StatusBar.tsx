@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react'
-import { useAutoUpdate } from '../../shared/electron/autoUpdate/renderer/useAutoUpdate'
-import { AutoUpdateIndicator } from '../../shared/electron/autoUpdateWidgets/autoUpdateIndicator'
-import { AutoUpdatePanel } from '../../shared/electron/autoUpdateWidgets/autoUpdatePanel'
+import { useEffect, useState } from "react"
+import { useAutoUpdate } from "../../shared/electron/autoUpdate/renderer/useAutoUpdate"
+import { AutoUpdateIndicator } from "../../shared/electron/autoUpdateWidgets/autoUpdateIndicator"
+import { AutoUpdatePanel } from "../../shared/electron/autoUpdateWidgets/autoUpdatePanel"
 
-export function StatusBar() {
-  const [version, setVersion] = useState('')
+export function StatusBar()
+{
+  const [version, setVersion] = useState("")
   const [updateOpen, setUpdateOpen] = useState(false)
   const update = useAutoUpdate(window.vifito.autoUpdate)
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     void window.vifito.getVersion().then(setVersion)
   }, [])
 

@@ -1,6 +1,6 @@
-import { DEFAULT_PRESETS, normalizePresets, type Presets } from './presets'
+import { DEFAULT_PRESETS, normalizePresets, type Presets } from "./presets"
 
-export type Sex = 'male' | 'female'
+export type Sex = "male" | "female"
 
 /** Every field is optional: nothing here has a sensible default, an unset weight is not a zero. */
 export type Profile = {
@@ -43,30 +43,33 @@ const NUMBER_LIMITS = {
  * Same reasoning as the presets normalizer: Number(null) and Number('') are 0, so an emptied field
  * would read as a real value. Only a number or a non-empty numeric string counts.
  */
-function clampedOrNull(value: unknown, key: keyof typeof NUMBER_LIMITS): number | null {
-  const candidate = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN
+function clampedOrNull(value: unknown, key: keyof typeof NUMBER_LIMITS): number | null
+{
+  const candidate = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : NaN
   if (!Number.isFinite(candidate)) return null
   const { min, max } = NUMBER_LIMITS[key]
   return Math.round(Math.min(max, Math.max(min, candidate)) * 10) / 10
 }
 
-function normalizeProfile(value: unknown): Profile {
-  const source = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+function normalizeProfile(value: unknown): Profile
+{
+  const source = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {}
   return {
-    ageYears: clampedOrNull(source.ageYears, 'ageYears'),
-    sex: source.sex === 'male' || source.sex === 'female' ? source.sex : null,
-    weightKg: clampedOrNull(source.weightKg, 'weightKg'),
-    heightCm: clampedOrNull(source.heightCm, 'heightCm'),
+    ageYears: clampedOrNull(source.ageYears, "ageYears"),
+    sex: source.sex === "male" || source.sex === "female" ? source.sex : null,
+    weightKg: clampedOrNull(source.weightKg, "weightKg"),
+    heightCm: clampedOrNull(source.heightCm, "heightCm"),
   }
 }
 
-export function normalizeSettings(value: unknown): AppSettings {
-  const source = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+export function normalizeSettings(value: unknown): AppSettings
+{
+  const source = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {}
   return {
     presets: normalizePresets(source.presets),
     showDiagnostics:
-      typeof source.showDiagnostics === 'boolean' ? source.showDiagnostics : DEFAULT_SETTINGS.showDiagnostics,
+      typeof source.showDiagnostics === "boolean" ? source.showDiagnostics : DEFAULT_SETTINGS.showDiagnostics,
     profile: normalizeProfile(source.profile),
-    maxInclinePercent: clampedOrNull(source.maxInclinePercent, 'maxInclinePercent'),
+    maxInclinePercent: clampedOrNull(source.maxInclinePercent, "maxInclinePercent"),
   }
 }

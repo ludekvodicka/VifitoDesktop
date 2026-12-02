@@ -1,6 +1,7 @@
-import type { VifitoApi } from '../preload/index'
+import type { VifitoApi } from "../preload/index"
 
-declare global {
+declare global
+{
   interface Window {
     vifito: VifitoApi
   }

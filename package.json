@@ -1,6 +1,6 @@
 {
   "name": "vifito-desktop",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "private": true,
   "type": "module",
   "description": "Desktop app that reads live data from a VIFITO Rio 45 iR treadmill over Bluetooth FTMS and controls its speed and incline",
@@ -38,25 +38,26 @@
     "package:dir": "pnpm run build && electron-builder --dir --config electron-builder.yml --publish never"
   },
   "dependencies": {
-    "electron-updater": "6.8.9",
-    "react": "19.2.7",
-    "react-dom": "19.2.7"
+    "electron-updater": "6.8.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "26.1.1",
-    "@types/react": "19.2.17",
-    "@types/react-dom": "19.2.3",
+    "@stylistic/eslint-plugin": "5.10.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "@types/web-bluetooth": "0.0.21",
-    "@vitejs/plugin-react": "5.2.0",
+    "@vitejs/plugin-react": "6.3.0",
     "bun": "1.4.5",
-    "electron": "45.0.0",
+    "electron": "45.3.0",
     "electron-builder": "26.15.3",
-    "electron-vite": "5.0.0",
+    "electron-vite": "6.0.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2008",
-    "typescript": "6.0.3",
-    "vite": "7.3.6",
-    "vitest": "5.1.1"
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.8.1"
 }

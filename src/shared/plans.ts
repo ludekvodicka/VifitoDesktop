@@ -1,14 +1,14 @@
-import { toNumber } from './presets'
+import { toNumber } from "./presets"
 
 export const PLAN_COLORS = {
-  blue: '#4cc2ff',
-  green: '#47d18a',
-  yellow: '#ffd166',
-  orange: '#ffb454',
-  red: '#ff6b6b',
-  pink: '#ff8fc8',
-  purple: '#b39dff',
-  white: '#e6e9f0',
+  blue: "#4cc2ff",
+  green: "#47d18a",
+  yellow: "#ffd166",
+  orange: "#ffb454",
+  red: "#ff6b6b",
+  pink: "#ff8fc8",
+  purple: "#b39dff",
+  white: "#e6e9f0",
 } as const
 
 export type PlanColor = keyof typeof PLAN_COLORS
@@ -38,47 +38,54 @@ export const PLAN_LIMITS = {
   phaseNameLength: 40,
 } as const
 
-function normalizeId(value: unknown): string {
-  return typeof value === 'string' && value.trim() !== '' ? value : crypto.randomUUID()
+function normalizeId(value: unknown): string
+{
+  return typeof value === "string" && value.trim() !== "" ? value : crypto.randomUUID()
 }
 
-function clampedNumber(value: unknown, { min, max }: { min: number; max: number }): number {
+function clampedNumber(value: unknown, { min, max }: { min: number; max: number }): number
+{
   return Math.min(max, Math.max(min, toNumber(value) ?? min))
 }
 
-function normalizePhase(value: unknown): PlanPhase | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+function normalizePhase(value: unknown): PlanPhase | null
+{
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null
   const source = value as Record<string, unknown>
   return {
     id: normalizeId(source.id),
-    name: typeof source.name === 'string' ? source.name.trim().slice(0, PLAN_LIMITS.phaseNameLength) : '',
+    name: typeof source.name === "string" ? source.name.trim().slice(0, PLAN_LIMITS.phaseNameLength) : "",
     speedKmh: Math.round(clampedNumber(source.speedKmh, PLAN_LIMITS.speedKmh) * 10) / 10,
     inclinePercent: Math.round(clampedNumber(source.inclinePercent, PLAN_LIMITS.inclinePercent) * 10) / 10,
     durationSec: Math.round(clampedNumber(source.durationSec, PLAN_LIMITS.durationSec)),
   }
 }
 
-export function normalizePlan(value: unknown): Plan | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+export function normalizePlan(value: unknown): Plan | null
+{
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null
   const source = value as Record<string, unknown>
-  const name = typeof source.name === 'string' ? source.name.trim().slice(0, PLAN_LIMITS.nameLength) : ''
+  const name = typeof source.name === "string" ? source.name.trim().slice(0, PLAN_LIMITS.nameLength) : ""
   return {
     id: normalizeId(source.id),
-    name: name || 'Untitled plan',
+    name: name || "Untitled plan",
     color:
-      typeof source.color === 'string' && Object.hasOwn(PLAN_COLORS, source.color) ? (source.color as PlanColor) : 'blue',
+      typeof source.color === "string" && Object.hasOwn(PLAN_COLORS, source.color) ? (source.color as PlanColor) : "blue",
     phases: Array.isArray(source.phases) ? source.phases.map(normalizePhase).filter((phase) => phase !== null) : [],
   }
 }
 
-export function normalizePlans(value: unknown): Plan[] {
+export function normalizePlans(value: unknown): Plan[]
+{
   return Array.isArray(value) ? value.map(normalizePlan).filter((plan) => plan !== null) : []
 }
 
-export function phaseLabel(name: string, index: number): string {
+export function phaseLabel(name: string, index: number): string
+{
   return name || `Phase ${index + 1}`
 }
 
-export function planDurationSec(plan: Plan): number {
+export function planDurationSec(plan: Plan): number
+{
   return plan.phases.reduce((total, phase) => total + phase.durationSec, 0)
 }

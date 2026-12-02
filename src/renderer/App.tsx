@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import type { ScannedDevice } from '../preload/index'
-import type { Plan, PlanPhase } from '../shared/plans'
-import type { DaySummary, Sample, StatsOverview } from '../shared/stats'
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { ScannedDevice } from "../preload/index"
+import type { Plan, PlanPhase } from "../shared/plans"
+import type { DaySummary, Sample, StatsOverview } from "../shared/stats"
 import {
   dumpGatt,
   openControl,
@@ -11,7 +11,7 @@ import {
   type ControlChannel,
   type MachineInfo,
   type ServiceDump,
-} from './ble/connection'
+} from "./ble/connection"
 import {
   encodeSetIncline,
   encodeSetSpeed,
@@ -20,22 +20,22 @@ import {
   quantize,
   type ControlCommand,
   type ControlResponse,
-} from './ble/controlPoint'
-import { mergeFrames, parseTreadmillData, type Range, type TreadmillData } from './ble/ftms'
-import { Capabilities } from './Capabilities'
-import { Plans } from './Plans'
-import { RunStrip } from './RunStrip'
-import { Settings } from './Settings'
-import { DailyChart, Stats } from './Stats'
-import { StatusBar } from './StatusBar'
-import { distanceUnit, fmtDistance, fmtDuration } from './format'
-import { createPlanRunner, isRunActive, type PhaseTargets, type PlanRunnerDeps, type PlanRunState } from './plans/planRunner'
-import { usePlans } from './plans/usePlans'
-import { UUID } from './ble/uuids'
-import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings'
+} from "./ble/controlPoint"
+import { mergeFrames, parseTreadmillData, type Range, type TreadmillData } from "./ble/ftms"
+import { Capabilities } from "./Capabilities"
+import { Plans } from "./Plans"
+import { RunStrip } from "./RunStrip"
+import { Settings } from "./Settings"
+import { DailyChart, Stats } from "./Stats"
+import { StatusBar } from "./StatusBar"
+import { distanceUnit, fmtDistance, fmtDuration } from "./format"
+import { createPlanRunner, isRunActive, type PhaseTargets, type PlanRunnerDeps, type PlanRunState } from "./plans/planRunner"
+import { usePlans } from "./plans/usePlans"
+import { UUID } from "./ble/uuids"
+import { DEFAULT_SETTINGS, type AppSettings } from "../shared/settings"
 
-type Phase = 'idle' | 'scanning' | 'connecting' | 'connected'
-type Tab = 'live' | 'plans' | 'stats' | 'diag' | 'settings'
+type Phase = "idle" | "scanning" | "connecting" | "connected"
+type Tab = "live" | "plans" | "stats" | "diag" | "settings"
 type StatusLine = { t: number; label: string; hex: string }
 
 const HISTORY_POINTS = 180
@@ -62,28 +62,33 @@ const CARRY_OVER_TIMEOUT_MS = 60_000
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** A console running FitShow firmware advertises as FS-XXXXXX, which is the right entry here. */
-const isLikelyTreadmill = (device: ScannedDevice) => /^fs-/i.test(device.deviceName ?? '')
+const isLikelyTreadmill = (device: ScannedDevice) => /^fs-/i.test(device.deviceName ?? "")
 
-function describeError(err: unknown): string {
+function describeError(err: unknown): string
+{
   const message = err instanceof Error ? err.message : String(err)
-  if (err instanceof Error && err.name === 'NotFoundError') return 'No device was selected.'
+  if (err instanceof Error && err.name === "NotFoundError") return "No device was selected."
   return message
 }
 
-function fmtNumber(value: number | undefined, digits: number): string {
-  return value === undefined ? '-' : value.toFixed(digits)
+function fmtNumber(value: number | undefined, digits: number): string
+{
+  return value === undefined ? "-" : value.toFixed(digits)
 }
 
 /** A preset the console cannot reach is shown but not clickable. */
-function outOfRange(value: number, range: Range | null | undefined): boolean {
+function outOfRange(value: number, range: Range | null | undefined): boolean
+{
   return range === null || (range !== undefined && (value < range.min || value > range.max))
 }
 
-function formatPreset(value: number): string {
+function formatPreset(value: number): string
+{
   return Number.isInteger(value) ? String(value) : value.toFixed(1)
 }
 
-function Tile({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function Tile({ label, value, unit }: { label: string; value: string; unit?: string })
+{
   return (
     <div className="tile">
       <div className="label">{label}</div>
@@ -95,16 +100,18 @@ function Tile({ label, value, unit }: { label: string; value: string; unit?: str
   )
 }
 
-function SpeedChart({ points, max }: { points: number[]; max: number }) {
+function SpeedChart({ points, max }: { points: number[]; max: number })
+{
   if (points.length < 2) return <div className="hint">The chart is drawn once the first samples arrive.</div>
   const step = 600 / (HISTORY_POINTS - 1)
   const path = points
-    .map((value, index) => {
+    .map((value, index) =>
+    {
       const x = (index + (HISTORY_POINTS - points.length)) * step
       const y = 150 - (value / max) * 140
-      return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
+      return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`
     })
-    .join(' ')
+    .join(" ")
   return (
     <svg className="chart" viewBox="0 0 600 160" preserveAspectRatio="none">
       <line x1="0" y1="150" x2="600" y2="150" stroke="#2a2f3b" />
@@ -113,12 +120,13 @@ function SpeedChart({ points, max }: { points: number[]; max: number }) {
   )
 }
 
-export function App() {
-  const [phase, setPhase] = useState<Phase>('idle')
-  const [tab, setTab] = useState<Tab>('live')
+export function App()
+{
+  const [phase, setPhase] = useState<Phase>("idle")
+  const [tab, setTab] = useState<Tab>("live")
   const [devices, setDevices] = useState<ScannedDevice[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [deviceName, setDeviceName] = useState<string>('')
+  const [deviceName, setDeviceName] = useState<string>("")
   const [data, setData] = useState<TreadmillData | null>(null)
   const [history, setHistory] = useState<number[]>([])
   const [frames, setFrames] = useState<TreadmillData[]>([])
@@ -165,8 +173,8 @@ export function App() {
   const carryOverPendingRef = useRef(false)
   const carryOverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const [run, setRun] = useState<PlanRunState>({ kind: 'idle' })
-  type RunnerLinks = Pick<PlanRunnerDeps, 'send' | 'startBelt' | 'stopBelt' | 'targetsFor' | 'clearPendingCommands'>
+  const [run, setRun] = useState<PlanRunState>({ kind: "idle" })
+  type RunnerLinks = Pick<PlanRunnerDeps, "send" | "startBelt" | "stopBelt" | "targetsFor" | "clearPendingCommands">
   // The runner outlives each render, so its callbacks read the current settings and console ranges.
   const links = useRef<RunnerLinks | null>(null)
   const [runner] = useState(() => createPlanRunner({
@@ -175,7 +183,8 @@ export function App() {
     stopBelt: () => links.current!.stopBelt(),
     targetsFor: (planPhase) => links.current!.targetsFor(planPhase),
     clearPendingCommands: () => links.current!.clearPendingCommands(),
-    showTargets: ({ speedKmh, inclinePercent }) => {
+    showTargets: ({ speedKmh, inclinePercent }) =>
+    {
       setTargetSpeed(speedKmh)
       if (inclinePercent !== null) setTargetIncline(inclinePercent)
     },
@@ -183,7 +192,8 @@ export function App() {
   }))
   const plansModel = usePlans()
 
-  const clearSlowdown = useCallback(() => {
+  const clearSlowdown = useCallback(() =>
+  {
     slowdownRequestRef.current = null
     setSlowdownPending(false)
     setResumeSpeed(null)
@@ -195,7 +205,8 @@ export function App() {
    * the starting point. The answer is stamped on the first buffered sample, so it lives in the raw
    * log and a cache rebuild reaches the same result.
    */
-  const answerCarryOver = useCallback((mine: boolean) => {
+  const answerCarryOver = useCallback((mine: boolean) =>
+  {
     if (carryOverTimerRef.current) clearTimeout(carryOverTimerRef.current)
     carryOverTimerRef.current = null
     carryOverPendingRef.current = false
@@ -204,27 +215,33 @@ export function App() {
     if (first && !mine) first.counterBaseline = true
   }, [])
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     targetSpeedRef.current = targetSpeed
   }, [targetSpeed])
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     targetInclineRef.current = targetIncline
   }, [targetIncline])
 
-  const refreshToday = useCallback(async () => {
+  const refreshToday = useCallback(async () =>
+  {
     setToday(await window.vifito.today())
     setStats(await window.vifito.getStats())
   }, [])
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     void refreshToday()
     void window.vifito.getSettings().then(setSettings)
     return window.vifito.onDevices(setDevices)
   }, [refreshToday])
 
-  useEffect(() => {
-    const timer = setInterval(() => {
+  useEffect(() =>
+  {
+    const timer = setInterval(() =>
+    {
       // Hold everything back while the carry-over question is open: the answer belongs on the first
       // sample of the connection, and that sample must not be written before it is known.
       if (carryOverPendingRef.current) return
@@ -235,14 +252,16 @@ export function App() {
     return () => clearInterval(timer)
   }, [refreshToday])
 
-  const onTreadmillData = useCallback((view: DataView) => {
+  const onTreadmillData = useCallback((view: DataView) =>
+  {
     const parsed = parseTreadmillData(view)
     const merged = mergeFrames(lastRef.current, parsed)
     lastRef.current = merged
     runner.recordDistance(merged.distanceM)
     // The console keeps counting with no computer attached, so the first frame of a connection can
     // arrive with a workout already in progress. Whose it is, only the user knows.
-    if (!carryOverAskedRef.current && (merged.elapsedSec ?? 0) + (merged.distanceM ?? 0) > 0) {
+    if (!carryOverAskedRef.current && (merged.elapsedSec ?? 0) + (merged.distanceM ?? 0) > 0)
+    {
       carryOverAskedRef.current = true
       carryOverPendingRef.current = true
       setCarryOver({ elapsedSec: merged.elapsedSec ?? 0, distanceM: merged.distanceM ?? 0 })
@@ -267,63 +286,76 @@ export function App() {
     })
   }, [answerCarryOver, runner])
 
-  const onStatus = useCallback((label: string, hex: string) => {
+  const onStatus = useCallback((label: string, hex: string) =>
+  {
     setStatuses((prev) => [{ t: Date.now(), label, hex }, ...prev].slice(0, 12))
   }, [])
 
   // Frames decide whether the belt runs, but only once they have disagreed with the app long enough.
   // Our own start and stop set the state directly, so the button reacts to the click, not to the
   // console catching up.
-  useEffect(() => {
+  useEffect(() =>
+  {
     const speed = data?.speedKmh
     if (speed === undefined) return
     const observed = speed > 0
-    if (observed === running) {
+    if (observed === running)
+    {
       disagreeSinceRef.current = null
       // A refused slowdown can release the hold after zero speed has already settled.
-      if (!observed && !slowdownActive && run.kind !== 'starting') runner.end('beltStopped')
+      if (!observed && !slowdownActive && run.kind !== "starting") runner.end("beltStopped")
       return
     }
     const now = Date.now()
     if (disagreeSinceRef.current === null) disagreeSinceRef.current = now
-    else if (now - disagreeSinceRef.current >= BELT_STATE_SETTLE_MS) {
+    else if (now - disagreeSinceRef.current >= BELT_STATE_SETTLE_MS)
+    {
       // Zero speed during an intentional pause must not discard the phase or its remainder.
-      if (!observed && !slowdownActive) runner.end('beltStopped')
+      if (!observed && !slowdownActive) runner.end("beltStopped")
       disagreeSinceRef.current = null
       setRunning(observed)
       if (!observed && !slowdownActive) clearSlowdown()
     }
   }, [data, running, slowdownActive, run.kind, clearSlowdown, runner])
 
-  const setBeltState = useCallback((next: boolean) => {
+  const setBeltState = useCallback((next: boolean) =>
+  {
     disagreeSinceRef.current = null
     setRunning(next)
   }, [])
 
-  const clearPendingCommands = useCallback(() => {
-    for (const timer of [speedTimerRef, inclineTimerRef]) {
+  const clearPendingCommands = useCallback(() =>
+  {
+    for (const timer of [speedTimerRef, inclineTimerRef])
+    {
       if (timer.current) clearTimeout(timer.current)
       timer.current = null
     }
   }, [])
 
-  const runCommand = useCallback(async (command: ControlCommand): Promise<ControlResponse | null> => {
+  const runCommand = useCallback(async (command: ControlCommand): Promise<ControlResponse | null> =>
+  {
     const channel = controlRef.current
     if (!channel) return null
-    try {
+    try
+    {
       const response = await channel.send(command)
       if (response) setControlMessage(response.message)
       return response
-    } catch (err) {
+    }
+    catch (err)
+    {
       setControlMessage(describeError(err))
       return null
     }
   }, [])
 
   const schedule = useCallback(
-    (timer: typeof speedTimerRef, build: () => ControlCommand) => {
+    (timer: typeof speedTimerRef, build: () => ControlCommand) =>
+    {
       if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => {
+      timer.current = setTimeout(() =>
+      {
         timer.current = null
         void runCommand(build())
       }, COMMAND_DEBOUNCE_MS)
@@ -331,8 +363,9 @@ export function App() {
     [runCommand],
   )
 
-  const stopBelt = useCallback(async () => {
-    runner.end('stop')
+  const stopBelt = useCallback(async () =>
+  {
+    runner.end("stop")
     startRequestRef.current = null
     clearPendingCommands()
     clearSlowdown()
@@ -340,26 +373,31 @@ export function App() {
     setTargetSpeed(null)
     const channel = controlRef.current
     if (!channel) return
-    try {
+    try
+    {
       const response = await channel.stop()
       if (response) setControlMessage(response.message)
-    } catch (err) {
+    }
+    catch (err)
+    {
       setControlMessage(describeError(err))
     }
   }, [runner, clearPendingCommands, clearSlowdown, setBeltState])
 
   const attach = useCallback(
-    async (device: BluetoothDevice) => {
-      if (!device.gatt) throw new Error('The device has no GATT server.')
+    async (device: BluetoothDevice) =>
+    {
+      if (!device.gatt) throw new Error("The device has no GATT server.")
       const server = await device.gatt.connect()
       const services = await dumpGatt(server)
       setDump(services)
-      if (!services.some((service) => service.uuid === UUID.fitnessMachine)) {
-        if (settings.showDiagnostics) setTab('diag')
+      if (!services.some((service) => service.uuid === UUID.fitnessMachine))
+      {
+        if (settings.showDiagnostics) setTab("diag")
         throw new Error(
           settings.showDiagnostics
-            ? 'The console does not advertise the Fitness Machine service (0x1826). Check Diagnostics for what it returns, and whether the vendor services 0xFFF0 or 0xFFE0 are there instead.'
-            : 'The console does not advertise the Fitness Machine service (0x1826). It may expose the vendor services 0xFFF0 or 0xFFE0 instead.',
+            ? "The console does not advertise the Fitness Machine service (0x1826). Check Diagnostics for what it returns, and whether the vendor services 0xFFF0 or 0xFFE0 are there instead."
+            : "The console does not advertise the Fitness Machine service (0x1826). It may expose the vendor services 0xFFF0 or 0xFFE0 instead.",
         )
       }
       setInfo(await readMachineInfo(server))
@@ -367,40 +405,46 @@ export function App() {
       await controlRef.current?.close()
       controlRef.current = await openControl(server)
       setHasControlPoint(controlRef.current !== null)
-      setPhase('connected')
+      setPhase("connected")
     },
     [onStatus, onTreadmillData, settings.showDiagnostics],
   )
 
-  const onDisconnected = useCallback(async () => {
-    runner.end('disconnected')
+  const onDisconnected = useCallback(async () =>
+  {
+    runner.end("disconnected")
     startRequestRef.current = null
     stopRef.current = null
     clearPendingCommands()
     clearSlowdown()
     setTargetSpeed(null)
     if (manualRef.current) return
-    setPhase('connecting')
-    for (let attempt = 1; attempt <= RECONNECT_ATTEMPTS; attempt++) {
+    setPhase("connecting")
+    for (let attempt = 1; attempt <= RECONNECT_ATTEMPTS; attempt++)
+    {
       await delay(RECONNECT_DELAY_MS)
       const device = deviceRef.current
       if (manualRef.current || !device) return
-      try {
+      try
+      {
         await attach(device)
         setError(null)
         return
-      } catch {
+      }
+      catch
+      {
         // the console is not back yet, try again
       }
     }
-    setPhase('idle')
-    setError('Could not restore the connection. Check that the console is on and no phone is holding it.')
+    setPhase("idle")
+    setError("Could not restore the connection. Check that the console is on and no phone is holding it.")
   }, [runner, attach, clearPendingCommands, clearSlowdown])
 
-  const connect = useCallback(async () => {
+  const connect = useCallback(async () =>
+  {
     setError(null)
     setDevices([])
-    setPhase('scanning')
+    setPhase("scanning")
     manualRef.current = false
     lastRef.current = null
     // A fresh connection asks about the standing counters again: the machine may have been used by
@@ -411,21 +455,25 @@ export function App() {
     setFrames([])
     setSeenFlags(0)
     setFramesSeen(0)
-    try {
+    try
+    {
       const device = await requestTreadmill()
       deviceRef.current = device
-      setDeviceName(device.name ?? '(unnamed)')
-      device.addEventListener('gattserverdisconnected', () => void onDisconnected())
-      setPhase('connecting')
+      setDeviceName(device.name ?? "(unnamed)")
+      device.addEventListener("gattserverdisconnected", () => void onDisconnected())
+      setPhase("connecting")
       await attach(device)
-    } catch (err) {
-      setPhase('idle')
+    }
+    catch (err)
+    {
+      setPhase("idle")
       setError(describeError(err))
     }
   }, [attach, onDisconnected])
 
-  const disconnect = useCallback(async () => {
-    runner.end('disconnected')
+  const disconnect = useCallback(async () =>
+  {
+    runner.end("disconnected")
     startRequestRef.current = null
     manualRef.current = true
     clearPendingCommands()
@@ -440,7 +488,7 @@ export function App() {
     setTargetIncline(null)
     setControlMessage(null)
     deviceRef.current?.gatt?.disconnect()
-    setPhase('idle')
+    setPhase("idle")
     const batch = bufferRef.current.splice(0, bufferRef.current.length)
     if (batch.length > 0) await window.vifito.logSamples(batch).then(refreshToday)
   }, [runner, clearPendingCommands, clearSlowdown, refreshToday, setBeltState])
@@ -467,7 +515,8 @@ export function App() {
   const unannounced = (target: string) =>
     info?.features !== undefined && !info.features.targets.includes(target)
 
-  const nudgeSpeed = (direction: number) => {
+  const nudgeSpeed = (direction: number) =>
+  {
     if (slowdownRequestRef.current || speedControlsDisabled) return
     clearSlowdown()
     const next = quantize(shownSpeed + direction * SPEED_STEP, info?.speedRange, SPEED_STEP)
@@ -475,7 +524,8 @@ export function App() {
     schedule(speedTimerRef, () => encodeSetSpeed(next))
   }
 
-  const nudgeIncline = (direction: number) => {
+  const nudgeIncline = (direction: number) =>
+  {
     if (inclineRange === null) return
     const next = quantize(shownIncline + direction * INCLINE_STEP, inclineRange, INCLINE_STEP)
     setTargetIncline(next)
@@ -484,7 +534,8 @@ export function App() {
 
   // A preset is one decision, so it goes out at once. The 250 ms wait exists for a run of clicks on
   // the steppers, and any such wait still pending would land after the preset and undo it.
-  const applySpeed = (value: number) => {
+  const applySpeed = (value: number) =>
+  {
     if (slowdownRequestRef.current || speedControlsDisabled) return
     clearSlowdown()
     if (speedTimerRef.current) clearTimeout(speedTimerRef.current)
@@ -494,8 +545,9 @@ export function App() {
     void runCommand(encodeSetSpeed(next))
   }
 
-  const toggleSlowdown = async () => {
-    if ((!running && resumeSpeed === null) || phase !== 'connected' || slowdownRequestRef.current) return
+  const toggleSlowdown = async () =>
+  {
+    if ((!running && resumeSpeed === null) || phase !== "connected" || slowdownRequestRef.current) return
     if (resumeSpeed === null && !canSlowdown) return
     if (speedTimerRef.current) clearTimeout(speedTimerRef.current)
     speedTimerRef.current = null
@@ -505,10 +557,12 @@ export function App() {
     const next = resumeSpeed ?? 1
     const slowing = resumeSpeed === null
     if (slowing) runner.hold()
-    if (pausedBeltStopped) {
+    if (pausedBeltStopped)
+    {
       const started = await startBelt()
       if (slowdownRequestRef.current !== request) return
-      if (!started) {
+      if (!started)
+      {
         slowdownRequestRef.current = null
         setSlowdownPending(false)
         return
@@ -517,7 +571,8 @@ export function App() {
     const accepted = await runCommand(encodeSetSpeed(next))
     // Stop or disconnect invalidates the request even if the console accepts it afterwards.
     if (slowdownRequestRef.current !== request) return
-    if (accepted?.ok) {
+    if (accepted?.ok)
+    {
       setTargetSpeed(next)
       setResumeSpeed(slowing ? shownSpeed : null)
     }
@@ -526,7 +581,8 @@ export function App() {
     setSlowdownPending(false)
   }
 
-  const applyIncline = (value: number) => {
+  const applyIncline = (value: number) =>
+  {
     if (inclineRange === null) return
     if (inclineTimerRef.current) clearTimeout(inclineTimerRef.current)
     inclineTimerRef.current = null
@@ -535,17 +591,22 @@ export function App() {
     void runCommand(encodeSetIncline(next))
   }
 
-  const saveDump = async () => {
+  const saveDump = async () =>
+  {
     if (!dump) return
-    try {
+    try
+    {
       setDumpPath(await window.vifito.saveGattDump({ savedAt: new Date().toISOString(), deviceName, services: dump }))
-    } catch (err) {
+    }
+    catch (err)
+    {
       setDumpPath(describeError(err))
     }
   }
 
   // The start token prevents a late lowest-speed response from queuing Start after STOP.
-  const startBelt = async (): Promise<boolean> => {
+  const startBelt = async (): Promise<boolean> =>
+  {
     const request = Symbol()
     startRequestRef.current = request
     setTargetSpeed(lowestSpeed)
@@ -558,47 +619,51 @@ export function App() {
     return true
   }
 
-  useEffect(() => {
+  useEffect(() =>
+  {
     links.current = { send: runCommand, startBelt, stopBelt, targetsFor, clearPendingCommands }
   })
 
-  const playDisabledReason = phase !== 'connected'
-    ? 'Connect the treadmill to play a plan.'
+  const playDisabledReason = phase !== "connected"
+    ? "Connect the treadmill to play a plan."
     : !hasControlPoint
-      ? 'The console exposes no Control Point.'
+      ? "The console exposes no Control Point."
       : slowdownPending
-        ? 'Wait for the Slowdown command to finish.'
+        ? "Wait for the Slowdown command to finish."
         : isRunActive(run)
-          ? 'End the current plan before playing another.'
+          ? "End the current plan before playing another."
           : null
   const canPlay = playDisabledReason === null
 
-  const playPlan = (plan: Plan) => {
+  const playPlan = (plan: Plan) =>
+  {
     if (!canPlay) return
     clearSlowdown()
     plansModel.expand(plan.id)
     void runner.play(plan, running)
   }
 
-  const retryPhase = () => {
+  const retryPhase = () =>
+  {
     clearSlowdown()
     runner.retry()
   }
 
-  const savePlan = async (id: string) => {
+  const savePlan = async (id: string) =>
+  {
     const saved = await plansModel.save(id)
     if (saved) runner.planSaved(saved)
   }
 
-  const dotClass = phase === 'connected' ? 'connected' : phase === 'idle' ? (error ? 'failed' : '') : 'working'
+  const dotClass = phase === "connected" ? "connected" : phase === "idle" ? (error ? "failed" : "") : "working"
   const statusText =
-    phase === 'connected'
+    phase === "connected"
       ? `connected: ${deviceName}`
-      : phase === 'scanning'
-        ? 'scanning'
-        : phase === 'connecting'
-          ? 'connecting'
-          : 'disconnected'
+      : phase === "scanning"
+        ? "scanning"
+        : phase === "connecting"
+          ? "connecting"
+          : "disconnected"
 
   return (
     <div className="app">
@@ -619,47 +684,47 @@ export function App() {
             </span>
           </div>
         )}
-        {phase === 'connected' ? (
+        {phase === "connected" ? (
           <button onClick={() => void disconnect()}>Disconnect</button>
         ) : (
-          <button className="primary" onClick={() => void connect()} disabled={phase !== 'idle'}>
+          <button className="primary" onClick={() => void connect()} disabled={phase !== "idle"}>
             Connect treadmill
           </button>
         )}
       </header>
 
       <nav>
-        <button className={tab === 'live' ? 'active' : ''} onClick={() => setTab('live')}>
+        <button className={tab === "live" ? "active" : ""} onClick={() => setTab("live")}>
           Live data
         </button>
-        <button className={tab === 'plans' ? 'active' : ''} onClick={() => setTab('plans')}>
+        <button className={tab === "plans" ? "active" : ""} onClick={() => setTab("plans")}>
           Plans
         </button>
-        <button className={tab === 'stats' ? 'active' : ''} onClick={() => setTab('stats')}>
+        <button className={tab === "stats" ? "active" : ""} onClick={() => setTab("stats")}>
           Stats
         </button>
-        <button className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>
+        <button className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}>
           Settings
         </button>
         {settings.showDiagnostics && (
           <button
-            className={tab === 'diag' ? 'diagnostics-tab active' : 'diagnostics-tab'}
-            onClick={() => setTab('diag')}
+            className={tab === "diag" ? "diagnostics-tab active" : "diagnostics-tab"}
+            onClick={() => setTab("diag")}
           >
             Diagnostics
           </button>
         )}
       </nav>
 
-      {(isRunActive(run) || run.kind === 'finished') && (
-        <RunStrip run={run} onEndPlan={() => runner.end('endPlan')} onStop={() => void stopBelt()}
+      {(isRunActive(run) || run.kind === "finished") && (
+        <RunStrip run={run} onEndPlan={() => runner.end("endPlan")} onStop={() => void stopBelt()}
           onRetry={retryPhase} onClose={runner.dismiss} />
       )}
 
       <main>
         {error && <div className="error">{error}</div>}
 
-        {phase === 'scanning' && (
+        {phase === "scanning" && (
           <div className="panel">
             <h2>Devices found</h2>
             <div className="hint" style={{ marginBottom: 10 }}>
@@ -672,11 +737,11 @@ export function App() {
               {sortedDevices.map((device) => (
                 <button
                   key={device.deviceId}
-                  className={isLikelyTreadmill(device) ? 'likely' : ''}
+                  className={isLikelyTreadmill(device) ? "likely" : ""}
                   onClick={() => window.vifito.pick(device.deviceId)}
                 >
                   <span>
-                    {device.deviceName || '(unnamed)'}
+                    {device.deviceName || "(unnamed)"}
                     {isLikelyTreadmill(device) && <span className="badge">likely the treadmill</span>}
                   </span>
                   <span className="id mono">{device.deviceId.slice(0, 17)}</span>
@@ -687,13 +752,13 @@ export function App() {
           </div>
         )}
 
-        {tab === 'live' && (
+        {tab === "live" && (
           <>
             {carryOver && (
               <div className="panel carry-over">
                 <h2>Already on the console</h2>
                 <div className="hint" style={{ marginBottom: 12 }}>
-                  The console was counting before this connection: <b>{fmtDuration(carryOver.elapsedSec)}</b> and{' '}
+                  The console was counting before this connection: <b>{fmtDuration(carryOver.elapsedSec)}</b> and{" "}
                   <b>{(carryOver.distanceM / 1000).toFixed(2)} km</b>. It keeps counting with no computer attached, so
                   this may be your own walk from earlier, or somebody else's. Nothing is written until you answer.
                 </div>
@@ -716,11 +781,11 @@ export function App() {
                 unit={distanceUnit(data?.distanceM)}
               />
               <Tile label="Time" value={fmtDuration(data?.elapsedSec)} />
-              <Tile label="Calories" value={data?.energyTotalKcal === undefined ? '-' : String(data.energyTotalKcal)} unit="kcal" />
-              <Tile label="Heart rate" value={data?.heartRateBpm ? String(data.heartRateBpm) : '-'} unit="bpm" />
+              <Tile label="Calories" value={data?.energyTotalKcal === undefined ? "-" : String(data.energyTotalKcal)} unit="kcal" />
+              <Tile label="Heart rate" value={data?.heartRateBpm ? String(data.heartRateBpm) : "-"} unit="bpm" />
             </div>
 
-            {phase === 'connected' && (
+            {phase === "connected" && (
               <div className="panel">
                 <h2 className="row">
                   <span>Control</span>
@@ -748,8 +813,8 @@ export function App() {
                             steps of {SPEED_STEP}
                             {info?.speedRange
                               ? `, range ${info.speedRange.min.toFixed(1)} - ${info.speedRange.max.toFixed(1)}`
-                              : ', range unknown'}
-                            {unannounced('Speed Target') && ', not advertised by the console'}
+                              : ", range unknown"}
+                            {unannounced("Speed Target") && ", not advertised by the console"}
                           </span>
                         </div>
 
@@ -765,13 +830,13 @@ export function App() {
                             steps of {INCLINE_STEP}
                             {info?.inclinationRange
                               ? `, range ${info.inclinationRange.min.toFixed(1)} - ${info.inclinationRange.max.toFixed(1)}`
-                              : ', range unknown'}
+                              : ", range unknown"}
                             {inclineRange === null &&
                               `, console minimum ${info?.inclinationRange?.min.toFixed(1)} % is above the maximum ${settings.maxInclinePercent?.toFixed(1)} % from Settings, so incline cannot be set`}
                             {settings.maxInclinePercent !== null && inclineRange &&
                               (!info?.inclinationRange || inclineRange.max < info.inclinationRange.max) &&
                               `, max ${inclineRange.max.toFixed(1)} from Settings`}
-                            {unannounced('Inclination Target') && ', not advertised by the console'}
+                            {unannounced("Inclination Target") && ", not advertised by the console"}
                           </span>
                         </div>
                       </div>
@@ -815,11 +880,11 @@ export function App() {
                         <button
                           className="big slowdown"
                           aria-pressed={resumeSpeed !== null}
-                          aria-label={resumeSpeed === null ? 'Slowdown to 1 km/h' : `Resume at ${resumeSpeed.toFixed(1)} km/h`}
+                          aria-label={resumeSpeed === null ? "Slowdown to 1 km/h" : `Resume at ${resumeSpeed.toFixed(1)} km/h`}
                           disabled={slowdownPending || (resumeSpeed === null && !canSlowdown)}
                           onClick={() => void toggleSlowdown()}
                         >
-                          {resumeSpeed === null ? 'Slowdown' : (
+                          {resumeSpeed === null ? "Slowdown" : (
                             <>
                               <svg className="pause-icon" viewBox="0 0 24 24" aria-hidden="true">
                                 <rect x="5" y="3" width="5" height="18" rx="1" />
@@ -856,7 +921,7 @@ export function App() {
               <SpeedChart points={history} max={chartMax} />
             </div>
 
-            {phase === 'idle' && !data && (
+            {phase === "idle" && !data && (
               <div className="panel">
                 <h2>How to start</h2>
                 <div className="hint">
@@ -869,12 +934,12 @@ export function App() {
           </>
         )}
 
-        {settings.showDiagnostics && tab === 'diag' && (
+        {settings.showDiagnostics && tab === "diag" && (
           <>
             <div className="panel">
               <h2>Device</h2>
               <div className="hint">
-                {deviceName || 'not connected yet'} {deviceRef.current?.id && <span className="mono">({deviceRef.current.id.slice(0, 17)})</span>}
+                {deviceName || "not connected yet"} {deviceRef.current?.id && <span className="mono">({deviceRef.current.id.slice(0, 17)})</span>}
               </div>
             </div>
 
@@ -904,13 +969,13 @@ export function App() {
                 </div>
                 {info.speedRange && (
                   <div className="hint">
-                    Speed {info.speedRange.min.toFixed(1)} to {info.speedRange.max.toFixed(1)} km/h, step{' '}
+                    Speed {info.speedRange.min.toFixed(1)} to {info.speedRange.max.toFixed(1)} km/h, step{" "}
                     {info.speedRange.step.toFixed(2)}
                   </div>
                 )}
                 {info.inclinationRange && (
                   <div className="hint">
-                    Incline {info.inclinationRange.min.toFixed(1)} to {info.inclinationRange.max.toFixed(1)} %, step{' '}
+                    Incline {info.inclinationRange.min.toFixed(1)} to {info.inclinationRange.max.toFixed(1)} %, step{" "}
                     {info.inclinationRange.step.toFixed(1)}
                   </div>
                 )}
@@ -936,8 +1001,8 @@ export function App() {
                   <table>
                     <thead>
                       <tr>
-                        <th style={{ width: '26%' }}>characteristic</th>
-                        <th style={{ width: '16%' }}>properties</th>
+                        <th style={{ width: "26%" }}>characteristic</th>
+                        <th style={{ width: "16%" }}>properties</th>
                         <th>value</th>
                       </tr>
                     </thead>
@@ -948,7 +1013,7 @@ export function App() {
                             {characteristic.name}
                             <div className="mono hex">{characteristic.uuid.slice(4, 8)}</div>
                           </td>
-                          <td className="mono">{characteristic.properties.join(', ')}</td>
+                          <td className="mono">{characteristic.properties.join(", ")}</td>
                           <td>
                             {characteristic.decoded && <div>{characteristic.decoded}</div>}
                             {characteristic.hex && <div className="mono hex">{characteristic.hex}</div>}
@@ -968,8 +1033,8 @@ export function App() {
                 {frames.length === 0 && <div className="hint">Nothing has arrived yet.</div>}
                 {frames.map((frame, index) => (
                   <div key={index} className="mono hex">
-                    flags 0x{frame.flags.toString(16).padStart(4, '0')} | {frame.hex}
-                    {frame.truncated && ' | TRUNCATED'}
+                    flags 0x{frame.flags.toString(16).padStart(4, "0")} | {frame.hex}
+                    {frame.truncated && " | TRUNCATED"}
                   </div>
                 ))}
               </div>
@@ -991,16 +1056,16 @@ export function App() {
           </>
         )}
 
-        {tab === 'plans' && (
+        {tab === "plans" && (
           <Plans model={plansModel} run={run} canPlay={canPlay} playDisabledReason={playDisabledReason}
-            targetsFor={phase === 'connected' ? targetsFor : null} maxInclinePercent={settings.maxInclinePercent}
-            onPlay={playPlan} onEndPlan={() => runner.end('endPlan')} onRetry={retryPhase}
+            targetsFor={phase === "connected" ? targetsFor : null} maxInclinePercent={settings.maxInclinePercent}
+            onPlay={playPlan} onEndPlan={() => runner.end("endPlan")} onRetry={retryPhase}
             onSave={savePlan} onDismiss={runner.dismiss} />
         )}
 
-        {tab === 'stats' && <Stats stats={stats} weightKg={settings.profile.weightKg} />}
+        {tab === "stats" && <Stats stats={stats} weightKg={settings.profile.weightKg} />}
 
-        {tab === 'settings' && <Settings settings={settings} onSaved={setSettings} />}
+        {tab === "settings" && <Settings settings={settings} onSaved={setSettings} />}
       </main>
 
       <StatusBar />

@@ -7,9 +7,9 @@ their respective components.
 
 ## Direct runtime dependencies
 
-- `electron-updater@6.8.9`
-- `react@19.2.7`
-- `react-dom@19.2.7`
+- `electron-updater@6.8.12`
+- `react@19.3.1`
+- `react-dom@19.3.1`
 
 ## Runtime inventory by declared license
 
@@ -24,9 +24,9 @@ their respective components.
 
 ### MIT
 
-- `builder-util-runtime@9.7.0`
+- `builder-util-runtime@9.7.1`
 - `debug@4.4.3`
-- `electron-updater@6.8.9`
+- `electron-updater@6.8.12`
 - `fs-extra@10.1.0`
 - `js-yaml@4.3.0`
 - `jsonfile@6.2.1`
@@ -34,9 +34,9 @@ their respective components.
 - `lodash.escaperegexp@4.1.2`
 - `lodash.isequal@4.5.0`
 - `ms@2.1.3`
-- `react-dom@19.2.7`
-- `react@19.2.7`
-- `scheduler@0.27.0`
+- `react-dom@19.3.1`
+- `react@19.3.1`
+- `scheduler@0.28.0`
 - `tiny-typed-emitter@2.1.0`
 - `universalify@2.0.1`
 

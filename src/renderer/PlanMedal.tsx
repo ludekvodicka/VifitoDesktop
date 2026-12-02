@@ -1,10 +1,11 @@
-import { distanceUnit, fmtDistance, fmtDuration } from './format'
-import type { PlanRunState } from './plans/planRunner'
+import { distanceUnit, fmtDistance, fmtDuration } from "./format"
+import type { PlanRunState } from "./plans/planRunner"
 
 export function PlanMedal({ result, onClose }: {
-  result: Extract<PlanRunState, { kind: 'finished' }>
+  result: Extract<PlanRunState, { kind: "finished" }>
   onClose: () => void
-}) {
+})
+{
   return (
     <div className="medal" role="status">
       <svg className="medal-icon" viewBox="0 0 24 24" aria-hidden="true">

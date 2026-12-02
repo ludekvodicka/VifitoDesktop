@@ -1,12 +1,14 @@
-import { describe, expect, it } from 'vitest'
-import { kcalPerKgPerSec } from '../shared/calories'
-import { buildDayStats, summarizeDay, type Sample } from './summary'
+import { describe, expect, it } from "vitest"
+import { kcalPerKgPerSec } from "../shared/calories"
+import { buildDayStats, summarizeDay, type Sample } from "./summary"
 
 const t0 = Date.UTC(2026, 6, 29, 8, 0, 0)
-const at = (sec: number, sample: Omit<Sample, 't'>): Sample => ({ t: t0 + sec * 1000, ...sample })
+const at = (sec: number, sample: Omit<Sample, "t">): Sample => ({ t: t0 + sec * 1000, ...sample })
 
-describe('summarizeDay', () => {
-  it('sums the increments of the console counters', () => {
+describe("summarizeDay", () =>
+{
+  it("sums the increments of the console counters", () =>
+  {
     const summary = summarizeDay([
       at(0, { speedKmh: 0, distanceM: 0, elapsedSec: 0 }),
       at(1, { speedKmh: 4, distanceM: 1, elapsedSec: 1 }),
@@ -18,7 +20,8 @@ describe('summarizeDay', () => {
     expect(summary.sessions).toBe(1)
   })
 
-  it('adds the first counter value whole, the workout was already running', () => {
+  it("adds the first counter value whole, the workout was already running", () =>
+  {
     const summary = summarizeDay([
       at(0, { distanceM: 4390, elapsedSec: 3960 }),
       at(1, { distanceM: 4400, elapsedSec: 3961 }),
@@ -27,7 +30,8 @@ describe('summarizeDay', () => {
     expect(summary.movingSec).toBe(3961)
   })
 
-  it('adds the new value after a counter reset, not the difference', () => {
+  it("adds the new value after a counter reset, not the difference", () =>
+  {
     const summary = summarizeDay([
       at(0, { distanceM: 500 }),
       at(1, { distanceM: 520 }),
@@ -37,7 +41,8 @@ describe('summarizeDay', () => {
     expect(summary.distanceM).toBe(500 + 20 + 5 + 7)
   })
 
-  it('does not add the absolute value twice when distance arrives in every other sample', () => {
+  it("does not add the absolute value twice when distance arrives in every other sample", () =>
+  {
     const summary = summarizeDay([
       at(0, { speedKmh: 4, distanceM: 100 }),
       at(1, { speedKmh: 4 }),
@@ -48,7 +53,8 @@ describe('summarizeDay', () => {
     expect(summary.distanceM).toBe(104)
   })
 
-  it('adds nothing for a repeated identical sample', () => {
+  it("adds nothing for a repeated identical sample", () =>
+  {
     const summary = summarizeDay([
       at(0, { distanceM: 100, elapsedSec: 60 }),
       at(1, { distanceM: 100, elapsedSec: 60 }),
@@ -58,19 +64,23 @@ describe('summarizeDay', () => {
     expect(summary.movingSec).toBe(60)
   })
 
-  it('treats a gap longer than the limit as a new session', () => {
+  it("treats a gap longer than the limit as a new session", () =>
+  {
     const summary = summarizeDay([at(0, { distanceM: 100 }), at(600, { distanceM: 300 })])
     expect(summary.sessions).toBe(2)
     expect(summary.distanceM).toBe(300)
   })
 
-  it('handles an empty day', () => {
+  it("handles an empty day", () =>
+  {
     expect(summarizeDay([])).toEqual({ samples: 0, distanceM: 0, movingSec: 0, sessions: 0 })
   })
 })
 
-describe('buildDayStats', () => {
-  it('keeps one record across the console resetting its counters mid-block', () => {
+describe("buildDayStats", () =>
+{
+  it("keeps one record across the console resetting its counters mid-block", () =>
+  {
     // Real data had a single gap-free block containing seven counter resets.
     const stats = buildDayStats([
       at(0, { speedKmh: 4, distanceM: 0, elapsedSec: 0 }),
@@ -84,7 +94,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.distanceM).toBe(260)
   })
 
-  it('backdates the start when it joins a workout the console was already counting', () => {
+  it("backdates the start when it joins a workout the console was already counting", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 6, distanceM: 2960, elapsedSec: 2499 }),
       at(10, { speedKmh: 6, distanceM: 2980, elapsedSec: 2509 }),
@@ -93,7 +104,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.durationSec).toBe(2509)
   })
 
-  it('lets bare samples hold the chain without adding anything', () => {
+  it("lets bare samples hold the chain without adding anything", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, distanceM: 0, elapsedSec: 0 }),
       at(10, {}),
@@ -105,7 +117,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.distanceM).toBe(50)
   })
 
-  it('does not split or double count on duplicate timestamps', () => {
+  it("does not split or double count on duplicate timestamps", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, distanceM: 10, elapsedSec: 10 }),
       at(0, { speedKmh: 4, distanceM: 10, elapsedSec: 10 }),
@@ -115,7 +128,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.distanceM).toBe(20)
   })
 
-  it('counts a block with no movement as a session but not as a record', () => {
+  it("counts a block with no movement as a session but not as a record", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, distanceM: 0, elapsedSec: 0 }),
       at(10, { speedKmh: 4, distanceM: 100, elapsedSec: 10 }),
@@ -126,7 +140,8 @@ describe('buildDayStats', () => {
     expect(stats.totals.sessions).toBe(2)
   })
 
-  it('still emits a record whose distance quantized to zero', () => {
+  it("still emits a record whose distance quantized to zero", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 2, distanceM: 0, elapsedSec: 0 }),
       at(10, { speedKmh: 2, distanceM: 0, elapsedSec: 10 }),
@@ -136,7 +151,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.avgSpeedKmh).toBe(0)
   })
 
-  it('averages only the non-zero heart rate readings', () => {
+  it("averages only the non-zero heart rate readings", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, elapsedSec: 0, heartRateBpm: 0 }),
       at(10, { speedKmh: 4, elapsedSec: 10, heartRateBpm: 0 }),
@@ -146,7 +162,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.avgHeartRateBpm).toBe(80)
   })
 
-  it('leaves the heart rate unset when every reading is zero', () => {
+  it("leaves the heart rate unset when every reading is zero", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, elapsedSec: 0, heartRateBpm: 0 }),
       at(10, { speedKmh: 4, elapsedSec: 10, heartRateBpm: 0 }),
@@ -154,7 +171,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.avgHeartRateBpm).toBeUndefined()
   })
 
-  it('clamps a backdated start to local midnight', () => {
+  it("clamps a backdated start to local midnight", () =>
+  {
     const justAfterMidnight = new Date(2026, 6, 30, 0, 10, 0).getTime()
     const midnight = new Date(2026, 6, 30, 0, 0, 0).getTime()
     const stats = buildDayStats([
@@ -165,7 +183,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.durationSec).toBe(3610)
   })
 
-  it('credits only the increment when the counters continue across a gap', () => {
+  it("credits only the increment when the counters continue across a gap", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 5, distanceM: 3000, elapsedSec: 3000 }),
       at(10, { speedKmh: 5, distanceM: 3020, elapsedSec: 3010 }),
@@ -179,7 +198,8 @@ describe('buildDayStats', () => {
     expect(stats.records[1]?.startedAt).toBe(t0 + 70 * 1000)
   })
 
-  it('keeps the sum of the records equal to the day totals', () => {
+  it("keeps the sum of the records equal to the day totals", () =>
+  {
     const samples = [
       at(0, { speedKmh: 4, distanceM: 0, elapsedSec: 0, energyTotalKcal: 0 }),
       at(10, { speedKmh: 4, distanceM: 100, elapsedSec: 10, energyTotalKcal: 5 }),
@@ -201,7 +221,8 @@ describe('buildDayStats', () => {
     })
   })
 
-  it('carries the last target the app set inside the record', () => {
+  it("carries the last target the app set inside the record", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 4, elapsedSec: 0, targetSpeedKmh: 4 }),
       at(10, { speedKmh: 5, elapsedSec: 10, targetSpeedKmh: 6 }),
@@ -211,7 +232,8 @@ describe('buildDayStats', () => {
     expect(stats.records[0]?.targetInclinePercent).toBeUndefined()
   })
 
-  it('integrates the calorie estimate over elapsed intervals only', () => {
+  it("integrates the calorie estimate over elapsed intervals only", () =>
+  {
     const oneSecond = buildDayStats([
       at(0, { speedKmh: 5, elapsedSec: 0 }),
       at(1, { speedKmh: 5, elapsedSec: 1 }),
@@ -230,7 +252,8 @@ describe('buildDayStats', () => {
     expect(acrossGap.records[1]?.kcalPerKg).toBeCloseTo(kcalPerKgPerSec(5, 0), 9)
   })
 
-  it('reports the observed speed and incline extremes', () => {
+  it("reports the observed speed and incline extremes", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 3, inclinePercent: 0, elapsedSec: 0 }),
       at(10, { speedKmh: 6, inclinePercent: 4, elapsedSec: 10 }),

@@ -13,11 +13,13 @@ export type Credit = { delta: number; whole: boolean }
  * credits the next record with the increment alone. That is what keeps the sum of the records equal
  * to the day totals.
  */
-export function accumulate(counter: Counter, value: number | undefined): Credit {
+export function accumulate(counter: Counter, value: number | undefined): Credit
+{
   if (value === undefined) return { delta: 0, whole: false }
   const previous = counter.last
   counter.last = value
-  if (previous === undefined || value < previous) {
+  if (previous === undefined || value < previous)
+  {
     counter.total += value
     return { delta: value, whole: true }
   }
@@ -27,7 +29,8 @@ export function accumulate(counter: Counter, value: number | undefined): Credit 
 }
 
 /** Takes the value as the new starting point without crediting it to anybody. */
-export function seed(counter: Counter, value: number | undefined): Credit {
+export function seed(counter: Counter, value: number | undefined): Credit
+{
   if (value !== undefined) counter.last = value
   return { delta: 0, whole: false }
 }

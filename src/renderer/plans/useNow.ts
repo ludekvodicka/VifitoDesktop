@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
-export function useNow(ticking: boolean): number {
+export function useNow(ticking: boolean): number
+{
   const [now, setNow] = useState(() => performance.now())
-  useEffect(() => {
+  useEffect(() =>
+  {
     if (!ticking) return
     setNow(performance.now())
     const timer = setInterval(() => setNow(performance.now()), 250)

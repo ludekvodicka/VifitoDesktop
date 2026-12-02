@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { normalizePresets } from '../shared/presets'
-import { DEFAULT_SETTINGS, normalizeSettings, type AppSettings } from '../shared/settings'
+import { useEffect, useState } from "react"
+import { normalizePresets } from "../shared/presets"
+import { DEFAULT_SETTINGS, normalizeSettings, type AppSettings } from "../shared/settings"
 
 type Props = {
   settings: AppSettings
@@ -15,37 +15,42 @@ const toDraft = (settings: AppSettings): Draft => ({
   speedsKmh: settings.presets.speedsKmh.map(String),
   inclinesPercent: settings.presets.inclinesPercent.map(String),
   showDiagnostics: settings.showDiagnostics,
-  maxInclinePercent: settings.maxInclinePercent === null ? '' : String(settings.maxInclinePercent),
+  maxInclinePercent: settings.maxInclinePercent === null ? "" : String(settings.maxInclinePercent),
   profile: {
-    ageYears: settings.profile.ageYears === null ? '' : String(settings.profile.ageYears),
-    sex: settings.profile.sex ?? '',
-    weightKg: settings.profile.weightKg === null ? '' : String(settings.profile.weightKg),
-    heightCm: settings.profile.heightCm === null ? '' : String(settings.profile.heightCm),
+    ageYears: settings.profile.ageYears === null ? "" : String(settings.profile.ageYears),
+    sex: settings.profile.sex ?? "",
+    weightKg: settings.profile.weightKg === null ? "" : String(settings.profile.weightKg),
+    heightCm: settings.profile.heightCm === null ? "" : String(settings.profile.heightCm),
   },
 })
 
-export function Settings({ settings, onSaved }: Props) {
+export function Settings({ settings, onSaved }: Props)
+{
   // Edits are held as text so a half-typed value like "1." survives until Save.
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings))
   const [saved, setSaved] = useState<string | null>(null)
 
   useEffect(() => setDraft(toDraft(settings)), [settings])
 
-  const edit = (row: keyof PresetDraft, index: number, value: string) => {
+  const edit = (row: keyof PresetDraft, index: number, value: string) =>
+  {
     setSaved(null)
-    setDraft((previous) => {
+    setDraft((previous) =>
+    {
       const values = [...previous[row]]
       values[index] = value
       return { ...previous, [row]: values }
     })
   }
 
-  const editProfile = (field: keyof ProfileDraft, value: string) => {
+  const editProfile = (field: keyof ProfileDraft, value: string) =>
+  {
     setSaved(null)
     setDraft((previous) => ({ ...previous, profile: { ...previous.profile, [field]: value } }))
   }
 
-  const save = async () => {
+  const save = async () =>
+  {
     const stored = await window.vifito.saveSettings(
       normalizeSettings({
         presets: normalizePresets(draft),
@@ -56,10 +61,11 @@ export function Settings({ settings, onSaved }: Props) {
     )
     onSaved(stored)
     setDraft(toDraft(stored))
-    setSaved('Saved')
+    setSaved("Saved")
   }
 
-  const reset = () => {
+  const reset = () =>
+  {
     setDraft(toDraft(DEFAULT_SETTINGS))
     setSaved(null)
   }
@@ -111,8 +117,8 @@ export function Settings({ settings, onSaved }: Props) {
         its default when saved.
       </div>
 
-      {row('Speed presets', 'speedsKmh', 'km/h', '0.5')}
-      {row('Incline presets', 'inclinesPercent', '%', '0.5')}
+      {row("Speed presets", "speedsKmh", "km/h", "0.5")}
+      {row("Incline presets", "inclinesPercent", "%", "0.5")}
 
       <div className="settings-heading">Treadmill</div>
       <div className="hint" style={{ marginBottom: 12 }}>
@@ -130,7 +136,8 @@ export function Settings({ settings, onSaved }: Props) {
             max="30"
             placeholder="no limit"
             value={draft.maxInclinePercent}
-            onChange={(event) => {
+            onChange={(event) =>
+            {
               setSaved(null)
               setDraft((previous) => ({ ...previous, maxInclinePercent: event.target.value }))
             }}
@@ -146,12 +153,12 @@ export function Settings({ settings, onSaved }: Props) {
         instead, and calories are an estimate either way.
       </div>
       <div className="settings-fields">
-        {field('Weight', 'weightKg', 'kg', '0.5')}
-        {field('Height', 'heightCm', 'cm', '1')}
-        {field('Age', 'ageYears', 'years', '1')}
+        {field("Weight", "weightKg", "kg", "0.5")}
+        {field("Height", "heightCm", "cm", "1")}
+        {field("Age", "ageYears", "years", "1")}
         <label className="settings-field">
           <span>Sex</span>
-          <select value={draft.profile.sex} onChange={(event) => editProfile('sex', event.target.value)}>
+          <select value={draft.profile.sex} onChange={(event) => editProfile("sex", event.target.value)}>
             <option value="">not set</option>
             <option value="male">male</option>
             <option value="female">female</option>
@@ -164,7 +171,8 @@ export function Settings({ settings, onSaved }: Props) {
           <input
             type="checkbox"
             checked={draft.showDiagnostics}
-            onChange={(event) => {
+            onChange={(event) =>
+            {
               setSaved(null)
               setDraft((previous) => ({ ...previous, showDiagnostics: event.target.checked }))
             }}

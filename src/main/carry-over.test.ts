@@ -1,13 +1,15 @@
-import { describe, expect, it } from 'vitest'
-import { buildDayStats, type Sample } from './summary'
+import { describe, expect, it } from "vitest"
+import { buildDayStats, type Sample } from "./summary"
 
 const t0 = Date.UTC(2026, 6, 30, 8, 0, 0)
-const at = (sec: number, sample: Omit<Sample, 't'>): Sample => ({ t: t0 + sec * 1000, ...sample })
+const at = (sec: number, sample: Omit<Sample, "t">): Sample => ({ t: t0 + sec * 1000, ...sample })
 
 // The console counts on its own, so a connection can start mid-workout. These fixtures use the real
 // numbers from 2026-07-30: the first frame arrived with 2623 s and 2960 m already on the counters.
-describe('counters standing on the console at connect time', () => {
-  it('credits them when the user claims the walk', () => {
+describe("counters standing on the console at connect time", () =>
+{
+  it("credits them when the user claims the walk", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 5.1, distanceM: 2960, elapsedSec: 2623 }),
       at(10, { speedKmh: 5.1, distanceM: 2975, elapsedSec: 2633 }),
@@ -17,7 +19,8 @@ describe('counters standing on the console at connect time', () => {
     expect(stats.records[0]?.startedAt).toBe(t0 - 2623 * 1000)
   })
 
-  it('takes them as a starting point when the user declines them', () => {
+  it("takes them as a starting point when the user declines them", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 5.1, distanceM: 2960, elapsedSec: 2623, counterBaseline: true }),
       at(10, { speedKmh: 5.1, distanceM: 2975, elapsedSec: 2633 }),
@@ -28,7 +31,8 @@ describe('counters standing on the console at connect time', () => {
     expect(stats.records[0]?.startedAt).toBe(t0)
   })
 
-  it('keeps counting normally after the declined sample, resets included', () => {
+  it("keeps counting normally after the declined sample, resets included", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 5, distanceM: 2960, elapsedSec: 2623, counterBaseline: true }),
       at(10, { speedKmh: 5, distanceM: 3000, elapsedSec: 2633 }),
@@ -39,8 +43,10 @@ describe('counters standing on the console at connect time', () => {
     expect(stats.totals.distanceM).toBe(130)
   })
 
-  it('leaves the day totals equal to the sum of the records either way', () => {
-    for (const baseline of [undefined, true as const]) {
+  it("leaves the day totals equal to the sum of the records either way", () =>
+  {
+    for (const baseline of [undefined, true as const])
+    {
       const stats = buildDayStats([
         at(0, { speedKmh: 5, distanceM: 2960, elapsedSec: 2623, counterBaseline: baseline }),
         at(10, { speedKmh: 5, distanceM: 3000, elapsedSec: 2633 }),
@@ -50,7 +56,8 @@ describe('counters standing on the console at connect time', () => {
     }
   })
 
-  it('ignores the marker when the sample carries no counters at all', () => {
+  it("ignores the marker when the sample carries no counters at all", () =>
+  {
     const stats = buildDayStats([
       at(0, { speedKmh: 5, counterBaseline: true }),
       at(10, { speedKmh: 5, distanceM: 40, elapsedSec: 10 }),

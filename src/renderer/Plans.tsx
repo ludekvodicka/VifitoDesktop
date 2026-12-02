@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { PLAN_COLORS, PLAN_LIMITS, phaseLabel, planDurationSec, type Plan, type PlanColor, type PlanPhase } from '../shared/plans'
-import { fmtDuration } from './format'
-import { PlanMedal } from './PlanMedal'
-import { newPhase, phaseWarnings, readDraft, type PhaseDraft } from './plans/planDraft'
-import { isRunActive, type PhaseTargets, type PlanRunState } from './plans/planRunner'
-import { describeEnd, describeRun } from './plans/runView'
-import { useNow } from './plans/useNow'
-import type { PlansModel } from './plans/usePlans'
+import { useState } from "react"
+import { PLAN_COLORS, PLAN_LIMITS, phaseLabel, planDurationSec, type Plan, type PlanColor, type PlanPhase } from "../shared/plans"
+import { fmtDuration } from "./format"
+import { PlanMedal } from "./PlanMedal"
+import { newPhase, phaseWarnings, readDraft, type PhaseDraft } from "./plans/planDraft"
+import { isRunActive, type PhaseTargets, type PlanRunState } from "./plans/planRunner"
+import { describeEnd, describeRun } from "./plans/runView"
+import { useNow } from "./plans/useNow"
+import type { PlansModel } from "./plans/usePlans"
 
 type Props = {
   model: PlansModel
@@ -22,7 +22,8 @@ type Props = {
   onDismiss: () => void
 }
 
-function Swatches({ color, onChange }: { color: PlanColor; onChange: (color: PlanColor) => void }) {
+function Swatches({ color, onChange }: { color: PlanColor; onChange: (color: PlanColor) => void })
+{
   return (
     <div className="swatches" role="group" aria-label="Plan color">
       {Object.entries(PLAN_COLORS).map(([key, hex]) => (
@@ -41,18 +42,20 @@ function Swatches({ color, onChange }: { color: PlanColor; onChange: (color: Pla
   )
 }
 
-export function Plans(props: Props) {
+export function Plans(props: Props)
+{
   const { model } = props
   const [creating, setCreating] = useState(false)
-  const [name, setName] = useState('')
-  const [color, setColor] = useState<PlanColor>('blue')
+  const [name, setName] = useState("")
+  const [color, setColor] = useState<PlanColor>("blue")
 
-  const create = async () => {
+  const create = async () =>
+  {
     const plan = await model.create(name, color)
     if (!plan) return
     setCreating(false)
-    setName('')
-    setColor('blue')
+    setName("")
+    setColor("blue")
   }
 
   return (
@@ -74,7 +77,7 @@ export function Plans(props: Props) {
             </label>
             <Swatches color={color} onChange={setColor} />
             <div className="plan-actions">
-              <button className="primary" type="submit" disabled={name.trim() === ''}>Create</button>
+              <button className="primary" type="submit" disabled={name.trim() === ""}>Create</button>
               <button type="button" onClick={() => setCreating(false)}>Cancel</button>
             </div>
           </fieldset>
@@ -88,7 +91,8 @@ export function Plans(props: Props) {
 }
 
 function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, maxInclinePercent,
-  onPlay, onEndPlan, onRetry, onSave, onDismiss }: Props & { plan: Plan }) {
+  onPlay, onEndPlan, onRetry, onSave, onDismiss }: Props & { plan: Plan })
+  {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const draft = model.draftOf(plan.id)
   const dirty = model.isDirty(plan.id)
@@ -96,19 +100,20 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
   const expanded = model.expanded.has(plan.id)
   const pending = model.pending.has(plan.id)
   const error = model.errorOf(plan.id)
-  const mine = run.kind !== 'idle' && run.plan.id === plan.id
+  const mine = run.kind !== "idle" && run.plan.id === plan.id
   const live = mine && isRunActive(run) ? run : null
-  const now = useNow(live?.kind === 'running')
+  const now = useNow(live?.kind === "running")
   const view = live ? describeRun(live, now) : null
-  const playHint = !canPlay ? playDisabledReason : pending ? 'A change to this plan is being saved.'
-    : plan.phases.length === 0 ? 'Add and save a phase before playing.' : null
+  const playHint = !canPlay ? playDisabledReason : pending ? "A change to this plan is being saved."
+    : plan.phases.length === 0 ? "Add and save a phase before playing." : null
 
-  const editPhase = (id: string, field: keyof Omit<PhaseDraft, 'id'>, value: string) => model.edit(plan.id, (previous) => ({
+  const editPhase = (id: string, field: keyof Omit<PhaseDraft, "id">, value: string) => model.edit(plan.id, (previous) => ({
     ...previous,
     phases: previous.phases.map((phase) => phase.id === id ? { ...phase, [field]: value } : phase),
   }))
 
-  const movePhase = (id: string, offset: -1 | 1) => model.edit(plan.id, (previous) => {
+  const movePhase = (id: string, offset: -1 | 1) => model.edit(plan.id, (previous) =>
+  {
     const index = previous.phases.findIndex((phase) => phase.id === id)
     const destination = index + offset
     if (index < 0 || destination < 0 || destination >= previous.phases.length) return previous
@@ -117,9 +122,10 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
     return { ...previous, phases }
   })
 
-  const remove = async () => {
+  const remove = async () =>
+  {
     if (live || pending) return
-    if (mine && (run.kind === 'finished' || run.kind === 'ended')) onDismiss()
+    if (mine && (run.kind === "finished" || run.kind === "ended")) onDismiss()
     await model.remove(plan.id)
     setConfirmDelete(false)
   }
@@ -128,12 +134,12 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
     <section className="panel plan" aria-label={plan.name}>
       <div className="plan-head">
         {live ? (
-          <button disabled={live.kind === 'starting'} onClick={onEndPlan}>End plan</button>
+          <button disabled={live.kind === "starting"} onClick={onEndPlan}>End plan</button>
         ) : (
           <button
             className="play"
             aria-label={`Play ${plan.name}`}
-            title={playHint ?? 'Play the saved plan'}
+            title={playHint ?? "Play the saved plan"}
             disabled={!canPlay || plan.phases.length === 0 || pending}
             onClick={() => { model.expand(plan.id); onPlay(plan) }}
           >
@@ -151,22 +157,22 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
         )}
         <span className="control-note">
           {view ? `${view.phaseNumber}/${view.phaseCount}, ${fmtDuration(view.totalRemainingSec)} left`
-            : `${plan.phases.length} ${plan.phases.length === 1 ? 'phase' : 'phases'}, ${fmtDuration(planDurationSec(plan))}`}
+            : `${plan.phases.length} ${plan.phases.length === 1 ? "phase" : "phases"}, ${fmtDuration(planDurationSec(plan))}`}
         </span>
-        <button className="chevron" aria-label={`${expanded ? 'Collapse' : 'Expand'} ${plan.name}`}
+        <button className="chevron" aria-label={`${expanded ? "Collapse" : "Expand"} ${plan.name}`}
           aria-expanded={expanded} aria-controls={`plan-${plan.id}`} onClick={() => model.toggle(plan.id)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
       {!live && playHint && <div className="hint plan-note">{playHint}</div>}
-      {live && live.kind !== 'running' && live.kind !== 'failed' && <div className="hint plan-note">{view?.status}</div>}
-      {mine && run.kind === 'finished' && <PlanMedal result={run} onClose={onDismiss} />}
-      {mine && run.kind === 'ended' && (
+      {live && live.kind !== "running" && live.kind !== "failed" && <div className="hint plan-note">{view?.status}</div>}
+      {mine && run.kind === "finished" && <PlanMedal result={run} onClose={onDismiss} />}
+      {mine && run.kind === "ended" && (
         <div className="hint plan-notice" role="status">
           <span>{describeEnd(run.reason)}</span><button aria-label="Close" onClick={onDismiss}>×</button>
         </div>
       )}
-      {live?.kind === 'failed' && (
+      {live?.kind === "failed" && (
         <div className="plan-warning plan-notice" role="alert"><span>{live.message}</span><button onClick={onRetry}>Retry</button></div>
       )}
       {expanded && (
@@ -183,10 +189,11 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
             }))}>+</button>
             {dirty && <span className="hint">Play runs the saved version until you save.</span>}
           </div>
-          {draft.phases.map((phase, index) => {
-            const active = live !== null && live.kind !== 'starting' && live.phaseId === phase.id
+          {draft.phases.map((phase, index) =>
+          {
+            const active = live !== null && live.kind !== "starting" && live.phaseId === phase.id
             const label = phaseLabel(phase.name.trim(), index)
-            const numberInput = (field: 'speedKmh' | 'inclinePercent' | 'minutes' | 'seconds', unit: string, min: number, max: number, step: number) => (
+            const numberInput = (field: "speedKmh" | "inclinePercent" | "minutes" | "seconds", unit: string, min: number, max: number, step: number) => (
               <label className="plan-phase-field">
                 <input type="number" aria-label={`${label} ${unit}`} value={phase[field]} min={min} max={max} step={step}
                   onChange={(event) => editPhase(phase.id, field, event.target.value)} />
@@ -194,7 +201,7 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
               </label>
             )
             return (
-              <div key={phase.id} className={`settings-row plan-phase${active ? ' active' : ''}`}>
+              <div key={phase.id} className={`settings-row plan-phase${active ? " active" : ""}`}>
                 <div className="plan-phase-order">
                   <button type="button" disabled={index === 0} aria-label={`Move phase ${index + 1} up`}
                     title="Move phase up" onClick={() => movePhase(phase.id, -1)}>↑</button>
@@ -202,11 +209,11 @@ function PlanBox({ plan, model, run, canPlay, playDisabledReason, targetsFor, ma
                     title="Move phase down" onClick={() => movePhase(phase.id, 1)}>↓</button>
                 </div>
                 <input className="plan-phase-name" aria-label={`Phase ${index + 1} name`} maxLength={PLAN_LIMITS.phaseNameLength}
-                  value={phase.name} placeholder={phaseLabel('', index)} onChange={(event) => editPhase(phase.id, 'name', event.target.value)} />
-                {numberInput('speedKmh', 'km/h', PLAN_LIMITS.speedKmh.min, PLAN_LIMITS.speedKmh.max, 0.1)}
-                {numberInput('inclinePercent', '%', PLAN_LIMITS.inclinePercent.min, PLAN_LIMITS.inclinePercent.max, 0.1)}
-                {numberInput('minutes', 'min', 0, 99, 1)}
-                {numberInput('seconds', 's', 0, 59, 1)}
+                  value={phase.name} placeholder={phaseLabel("", index)} onChange={(event) => editPhase(phase.id, "name", event.target.value)} />
+                {numberInput("speedKmh", "km/h", PLAN_LIMITS.speedKmh.min, PLAN_LIMITS.speedKmh.max, 0.1)}
+                {numberInput("inclinePercent", "%", PLAN_LIMITS.inclinePercent.min, PLAN_LIMITS.inclinePercent.max, 0.1)}
+                {numberInput("minutes", "min", 0, 99, 1)}
+                {numberInput("seconds", "s", 0, 59, 1)}
                 {active && view && <span className="countdown" aria-label="Phase time left">{fmtDuration(view.phaseRemainingSec)}</span>}
                 <button disabled={active} aria-label={`Delete phase ${index + 1}`} onClick={() => model.edit(plan.id, (previous) => ({
                   ...previous, phases: previous.phases.filter((entry) => entry.id !== phase.id),

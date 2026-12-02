@@ -1,4 +1,4 @@
-import type { Range } from './ftms'
+import type { Range } from "./ftms"
 
 export const ControlOp = {
   requestControl: 0x00,
@@ -18,20 +18,20 @@ export type ControlCommand = Uint8Array<ArrayBuffer>
 const RESPONSE_CODE = 0x80
 
 const RESULTS: Record<number, string> = {
-  0x01: 'Success',
-  0x02: 'Op Code not supported',
-  0x03: 'Invalid Parameter',
-  0x04: 'Operation Failed',
-  0x05: 'Control Not Permitted',
+  0x01: "Success",
+  0x02: "Op Code not supported",
+  0x03: "Invalid Parameter",
+  0x04: "Operation Failed",
+  0x05: "Control Not Permitted",
 }
 
 const OP_NAMES: Record<number, string> = {
-  [ControlOp.requestControl]: 'Request Control',
-  [ControlOp.reset]: 'Reset',
-  [ControlOp.setTargetSpeed]: 'Set Target Speed',
-  [ControlOp.setTargetInclination]: 'Set Target Inclination',
-  [ControlOp.start]: 'Start or Resume',
-  [ControlOp.stop]: 'Stop or Pause',
+  [ControlOp.requestControl]: "Request Control",
+  [ControlOp.reset]: "Reset",
+  [ControlOp.setTargetSpeed]: "Set Target Speed",
+  [ControlOp.setTargetInclination]: "Set Target Inclination",
+  [ControlOp.start]: "Start or Resume",
+  [ControlOp.stop]: "Stop or Pause",
 }
 
 export type ControlResponse = {
@@ -44,36 +44,43 @@ export type ControlResponse = {
   message: string
 }
 
-export function opName(op: number): string {
-  return OP_NAMES[op] ?? `0x${op.toString(16).padStart(2, '0')}`
+export function opName(op: number): string
+{
+  return OP_NAMES[op] ?? `0x${op.toString(16).padStart(2, "0")}`
 }
 
-export function encodeRequestControl(): ControlCommand {
+export function encodeRequestControl(): ControlCommand
+{
   return Uint8Array.of(ControlOp.requestControl)
 }
 
-export function encodeStart(): ControlCommand {
+export function encodeStart(): ControlCommand
+{
   return Uint8Array.of(ControlOp.start)
 }
 
 /** Parameter 1 stops the belt, 2 only pauses it. Stopping is the safe default. */
-export function encodeStop(): ControlCommand {
+export function encodeStop(): ControlCommand
+{
   return Uint8Array.of(ControlOp.stop, 0x01)
 }
 
-export function encodeSetSpeed(kmh: number): ControlCommand {
+export function encodeSetSpeed(kmh: number): ControlCommand
+{
   const raw = Math.round(kmh * 100)
   if (raw < 0 || raw > 0xffff) throw new Error(`Speed out of range: ${kmh} km/h`)
   return Uint8Array.of(ControlOp.setTargetSpeed, raw & 0xff, (raw >> 8) & 0xff)
 }
 
-export function encodeSetIncline(percent: number): ControlCommand {
+export function encodeSetIncline(percent: number): ControlCommand
+{
   const raw = Math.round(percent * 10)
   if (raw < -0x8000 || raw > 0x7fff) throw new Error(`Inclination out of range: ${percent} %`)
   return Uint8Array.of(ControlOp.setTargetInclination, raw & 0xff, (raw >> 8) & 0xff)
 }
 
-export function parseControlResponse(view: DataView): ControlResponse | null {
+export function parseControlResponse(view: DataView): ControlResponse | null
+{
   if (view.byteLength < 3 || view.getUint8(0) !== RESPONSE_CODE) return null
   const requestOp = view.getUint8(1)
   const result = view.getUint8(2)
@@ -92,7 +99,8 @@ export function parseControlResponse(view: DataView): ControlResponse | null {
  * Clamps to the range the console advertises and snaps to its step. A value off that grid comes
  * back as Invalid Parameter, so the rounding has to happen before the write, not in the display.
  */
-export function quantize(value: number, range: Range | undefined, fallbackStep: number): number {
+export function quantize(value: number, range: Range | undefined, fallbackStep: number): number
+{
   const step = range?.step && range.step > 0 ? range.step : fallbackStep
   const min = range?.min ?? 0
   const max = range?.max
@@ -105,7 +113,8 @@ export function quantize(value: number, range: Range | undefined, fallbackStep: 
 }
 
 /** Floors the cap to the console grid; null means no supported incline satisfies the cap. */
-export function limitInclineRange(range: Range | undefined, maxPercent: number | null, fallbackStep: number): Range | null | undefined {
+export function limitInclineRange(range: Range | undefined, maxPercent: number | null, fallbackStep: number): Range | null | undefined
+{
   if (maxPercent === null) return range
   const step = range?.step && range.step > 0 ? range.step : fallbackStep
   const min = range?.min ?? 0
@@ -115,6 +124,7 @@ export function limitInclineRange(range: Range | undefined, maxPercent: number |
   return { min, max: Number(max.toFixed(stepDecimals(step))), step }
 }
 
-function stepDecimals(step: number): number {
-  return (String(step).split('.')[1] ?? '').length
+function stepDecimals(step: number): number
+{
+  return (String(step).split(".")[1] ?? "").length
 }
